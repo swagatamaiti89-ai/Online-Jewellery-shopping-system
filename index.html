@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurelia – Online Jewellery Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0F5; --paper:#FFFFFF; --ink:#17203A; --ink2:#3A4560; --muted:#6B748C;
+  --line:#D5DBE6; --gold:#A98250; --gold-soft:#E9DEC9; --ruby:#9B1C3A; --ok:#1F6B4F;
+  --display:'Bodoni Moda',Georgia,'Times New Roman',serif;
+  --body:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;letter-spacing:.005em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{background:var(--ink);color:#F4F1EA;position:sticky;top:0;z-index:20}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.brand{font:500 26px var(--display);letter-spacing:.04em;cursor:pointer;background:none;border:0;color:inherit;padding:0}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;align-items:center}
+nav button{background:none;border:0;color:#C9D0E2;padding:8px 12px;border-radius:6px;cursor:pointer}
+nav button:hover,nav button[aria-current="page"]{color:#fff;background:rgba(255,255,255,.1)}
+nav .count{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--gold);color:#fff;font-size:13px;text-align:center}
+nav .who{color:#9AA4BF;font-size:14px;padding:0 8px}
+
+main{padding:28px 0 64px;min-height:70vh}
+.page-title{font-size:34px;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 22px}
+
+/* controls */
+.btn{display:inline-block;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;cursor:pointer;font-weight:500}
+.btn:hover{background:#25315A}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.alt:hover{background:rgba(23,32,58,.07)}
+.btn.gold{background:var(--gold);border-color:var(--gold)}
+.btn.gold:hover{background:#94703F}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn.danger{background:transparent;color:var(--ruby);border-color:var(--ruby)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
+label{display:block;font-weight:500;font-size:14px;margin-bottom:4px;color:var(--ink2)}
+.field{margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+
+/* shop */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.toolbar input{max-width:340px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--paper);padding:6px 14px;border-radius:20px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0}
+.card:hover{border-color:var(--gold)}
+.art{background:radial-gradient(circle at 50% 40%,#2A3A6B 0,#17203A 70%);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;position:relative}
+.art svg{width:78%;height:78%}
+.art img{width:100%;height:100%;object-fit:cover}
+.card .info{padding:14px 16px 16px}
+.card h3{font-size:19px;margin-bottom:2px}
+.cat{color:var(--muted);font-size:14px}
+.price{font-weight:600;font-size:18px;margin-top:6px}
+.tag{position:absolute;top:10px;left:10px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--paper);color:var(--ink)}
+.tag.out{background:var(--ruby);color:#fff}
+.tag.low{background:var(--gold-soft);color:#6B4C1E}
+
+/* panels */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px}
+.narrow{max-width:460px;margin:0 auto}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.line{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line .thumb{width:64px;height:64px;border-radius:8px;overflow:hidden;flex:none}
+.line .thumb .art{aspect-ratio:auto;width:64px;height:64px}
+.line .grow{flex:1;min-width:0}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px}
+.qty button{border:0;background:none;width:32px;height:32px;cursor:pointer;font-size:18px}
+.qty span{min-width:28px;text-align:center}
+.sum{display:flex;justify-content:space-between;padding:6px 0}
+.sum.total{font-weight:600;font-size:20px;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold);font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--muted);font-weight:500}
+td input{padding:6px 8px;max-width:90px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:500;background:var(--gold-soft);color:#6B4C1E}
+.badge.ok{background:#DDEFE7;color:var(--ok)}
+.badge.bad{background:#F6DDE3;color:var(--ruby)}
+.order{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:18px;margin-bottom:16px}
+.order header{all:unset;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.pay-opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.pay-opt input{width:auto}
+.pay-opt:has(input:checked){border-color:var(--gold);background:#FBF8F1}
+.hint{font-size:13px;color:var(--muted)}
+.alert{padding:10px 14px;border-radius:6px;margin-bottom:14px;background:#F6DDE3;color:var(--ruby)}
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.success{text-align:center;padding:24px 8px}
+.success .mark{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:32px;margin:0 auto 14px}
+
+/* modal + toast */
+.overlay{position:fixed;inset:0;background:rgba(10,15,30,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--paper);border-radius:12px;max-width:760px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:700px){.modal{grid-template-columns:1fr}}
+.modal .art{aspect-ratio:auto;min-height:280px;height:100%}
+.modal .body{padding:24px}
+.modal .close{float:right;border:0;background:none;font-size:26px;cursor:pointer;line-height:1}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+#toast.err{background:var(--ruby)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <button class="brand" onclick="go('shop')" aria-label="Aurelia home">Aurelia</button>
+    <nav id="nav" aria-label="Main"></nav>
+  </div>
+</header>
+<main><div class="wrap" id="app"></div></main>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   Config: same-origin when served by server.js, otherwise localhost
+   ============================================================ */
+const API = location.protocol === 'file:' ? 'http://localhost:3000' : '';
+const store = {
+  get token() { try { return localStorage.getItem('aurelia_token'); } catch { return null; } },
+  set token(v) { try { v ? localStorage.setItem('aurelia_token', v) : localStorage.removeItem('aurelia_token'); } catch {} },
+};
+const state = {
+  view: 'shop', user: null, cart: { items: [], total: 0 },
+  products: [], categories: [], q: '', category: 'All',
+  adminTab: 'products', editing: null, lastOrder: null, authMode: 'login', checkoutError: '', pay: 'card',
+};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inr = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const when = d => new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+let toastTimer;
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = '', 2800);
+}
+async function api(path, { method = 'GET', body } = {}) {
+  let r;
+  try {
+    r = await fetch(API + '/api' + path, {
+      method, body: body ? JSON.stringify(body) : undefined,
+      headers: { 'Content-Type': 'application/json', ...(store.token ? { Authorization: 'Bearer ' + store.token } : {}) },
+    });
+  } catch { throw new Error('Cannot reach the server. Is it running on port 3000?'); }
+  let data = {}; try { data = await r.json(); } catch {}
+  if (!r.ok) {
+    if (r.status === 401 && store.token) { logout(true); }
+    const e = new Error(data.error || 'Request failed'); e.status = r.status; e.data = data; throw e;
+  }
+  return data;
+}
+
+/* ---------- product artwork (drawn, so no image files are needed) ---------- */
+const STONES = [['#8FD3FF', '#2D7FC1'], ['#FF9AB0', '#C21E4B'], ['#9BF0C8', '#1F9D6B'], ['#FFE39A', '#C9922B'], ['#D9C2FF', '#7A4FD1']];
+function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function artSVG(p) {
+  const [a, b] = STONES[hash(p.name) % STONES.length];
+  const id = 'g' + hash(p.name + p.category);
+  const gold = '#D6B27A';
+  const gem = (x, y, s) => `<polygon points="${x},${y - s} ${x + s},${y - s * .2} ${x},${y + s} ${x - s},${y - s * .2}" fill="url(#${id})" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><polyline points="${x - s},${y - s * .2} ${x + s},${y - s * .2}" stroke="#fff" stroke-opacity=".6" fill="none"/>`;
+  let shape;
+  switch ((p.category || '').toLowerCase()) {
+    case 'rings': shape = `<ellipse cx="100" cy="125" rx="46" ry="42" fill="none" stroke="${gold}" stroke-width="9"/>${gem(100, 70, 20)}`; break;
+    case 'necklaces': shape = `<path d="M30 55 Q100 190 170 55" fill="none" stroke="${gold}" stroke-width="4"/><circle cx="100" cy="128" r="3" fill="${gold}"/>${gem(100, 150, 18)}`; break;
+    case 'earrings': shape = `<g stroke="${gold}" stroke-width="3" fill="none"><line x1="62" y1="40" x2="62" y2="92"/><line x1="138" y1="40" x2="138" y2="92"/></g>${gem(62, 112, 17)}${gem(138, 112, 17)}`; break;
+    case 'bracelets': shape = `<ellipse cx="100" cy="100" rx="62" ry="38" fill="none" stroke="${gold}" stroke-width="10"/><ellipse cx="100" cy="100" rx="62" ry="38" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 12"/>${gem(100, 62, 11)}`; break;
+    default: shape = gem(100, 100, 40);
+  }
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(p.name)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${shape}</svg>`;
+}
+function artBox(p, tag = true) {
+  const t = !tag ? '' : p.stock < 1 ? '<span class="tag out">Out of stock</span>' : p.stock <= 5 ? `<span class="tag low">Only ${p.stock} left</span>` : '';
+  const inner = p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{innerHTML:window.__fallback(${JSON.stringify(p.name)},${JSON.stringify(p.category)})}))">` : artSVG(p);
+  return `<div class="art">${t}${inner}</div>`;
+}
+window.__fallback = (name, category) => artSVG({ name, category });
+
+/* ---------- session ---------- */
+async function boot() {
+  if (store.token) {
+    try { state.user = (await api('/auth/me')).user; await refreshCart(); } catch { /* handled in api() */ }
+  }
+  await loadProducts();
+  render();
+}
+function logout(silent) {
+  store.token = null; state.user = null; state.cart = { items: [], total: 0 };
+  if (!silent) toast('You are logged out.');
+  state.view = 'shop'; render();
+}
+async function refreshCart() { if (state.user) state.cart = await api('/cart'); }
+async function loadProducts() {
+  const qs = new URLSearchParams({ q: state.q, category: state.category });
+  const d = await api('/products?' + qs);
+  state.products = d.products;
+  if (state.category === 'All' && !state.q) state.categories = d.categories;
+}
+function go(view, extra) {
+  state.view = view; if (extra) Object.assign(state, extra);
+  state.checkoutError = ''; render(); window.scrollTo({ top: 0 });
+}
+
+/* ---------- render ---------- */
+function renderNav() {
+  const n = state.cart.items.reduce((s, i) => s + i.qty, 0);
+  const b = (v, label, extra = '') => `<button onclick="go('${v}')" ${state.view === v ? 'aria-current="page"' : ''}>${label}${extra}</button>`;
+  let h = b('shop', 'Shop');
+  if (state.user) h += b('cart', 'Cart', n ? `<span class="count">${n}</span>` : '') + b('orders', 'My orders');
+  if (state.user?.role === 'admin') h += b('admin', 'Admin');
+  h += state.user ? `<span class="who">${esc(state.user.name.split(' ')[0])}</span><button onclick="logout()">Log out</button>` : b('auth', 'Log in');
+  $('#nav').innerHTML = h;
+}
+function render() {
+  renderNav();
+  const guard = ['cart', 'checkout', 'orders', 'confirm'];
+  if (guard.includes(state.view) && !state.user) state.view = 'auth';
+  if (state.view === 'admin' && state.user?.role !== 'admin') state.view = 'shop';
+  const views = { shop: vShop, auth: vAuth, cart: vCart, checkout: vCheckout, confirm: vConfirm, orders: vOrders, admin: vAdmin };
+  const out = views[state.view]();
+  if (out && typeof out.then === 'function') out.then(h => { $('#app').innerHTML = h; }).catch(e => { $('#app').innerHTML = `<div class="alert">${esc(e.message)}</div>`; });
+  else { $('#app').innerHTML = out; if (state.view === 'checkout') togglePay(); }
+}
+
+/* ---------- Shop ---------- */
+function productCards() {
+  if (!state.products.length) return '<div class="empty">No jewellery matches your search. Try a different word or category.</div>';
+  return state.products.map(p => `
+    <button class="card" onclick="openProduct('${p._id}')" aria-label="View ${esc(p.name)}">
+      ${artBox(p)}
+      <div class="info"><h3>${esc(p.name)}</h3><div class="cat">${esc(p.category)}</div><div class="price">${inr(p.price)}</div></div>
+    </button>`).join('');
+}
+function vShop() {
+  const chips = ['All', ...state.categories].map(c => `<button class="chip" aria-pressed="${state.category === c}" onclick="setCategory(this.dataset.c)" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  return `<h1 class="page-title">Fine jewellery, delivered</h1>
+    <p class="sub">Rings, necklaces, earrings and bracelets in hallmarked gold and certified stones.</p>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search by name, material or category" value="${esc(state.q)}" aria-label="Search products" oninput="onSearch(this.value)">
+      <div class="chips">${chips}</div>
+    </div>
+    <div class="grid" id="grid">${productCards()}</div>`;
+}
+let searchTimer;
+function onSearch(v) {
+  state.q = v; clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => { await loadProducts(); const g = $('#grid'); if (g) g.innerHTML = productCards(); }, 250);
+}
+async function setCategory(c) { state.category = c; await loadProducts(); render(); }
+
+async function openProduct(id) {
+  let p;
+  try { p = await api('/products/' + id); } catch (e) { return toast(e.message, true); }
+  const inCart = state.cart.items.find(i => i.product._id === id)?.qty || 0;
+  const avail = p.stock - inCart;
+  $('#modal-root').innerHTML = `<div class="overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(p.name)}">
+      ${artBox(p, false)}
+      <div class="body">
+        <button class="close" onclick="closeModal()" aria-label="Close">×</button>
+        <div class="cat">${esc(p.category)}</div>
+        <h2 style="font-size:28px;margin:4px 0 8px">${esc(p.name)}</h2>
+        <div class="price" style="font-size:24px">${inr(p.price)}</div>
+        <p>${esc(p.description) || 'No description yet.'}</p>
+        <p>${p.stock < 1 ? '<span class="badge bad">Out of stock</span>' : p.stock <= 5 ? `<span class="badge">Only ${p.stock} left</span>` : '<span class="badge ok">In stock</span>'}</p>
+        ${p.stock < 1 ? '' : `<button class="btn gold" ${avail < 1 ? 'disabled' : ''} onclick="addToCart('${p._id}')">${avail < 1 ? 'All available units are in your cart' : 'Add to cart'}</button>`}
+      </div></div></div>`;
+}
+function closeModal() { $('#modal-root').innerHTML = ''; }
+async function addToCart(id) {
+  if (!state.user) { closeModal(); toast('Log in to add items to your cart.', true); return go('auth'); }
+  try { state.cart = await api('/cart/items', { method: 'POST', body: { productId: id, qty: 1 } }); toast('Added to your cart.'); renderNav(); openProduct(id); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ---------- Auth ---------- */
+function vAuth() {
+  const reg = state.authMode === 'register';
+  return `<div class="narrow panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="${!reg}" onclick="state.authMode='login';render()">Log in</button>
+      <button role="tab" aria-selected="${reg}" onclick="state.authMode='register';render()">Create account</button>
+    </div>
+    <div id="auth-err"></div>
+    <form onsubmit="submitAuth(event)" novalidate>
+      ${reg ? `<div class="field"><label for="a-name">Full name</label><input id="a-name" autocomplete="name" required></div>` : ''}
+      <div class="field"><label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required></div>
+      ${reg ? `<div class="field"><label for="a-phone">Phone number</label><input id="a-phone" type="tel" autocomplete="tel" required></div>` : ''}
+      <div class="field"><label for="a-pass">Password</label><input id="a-pass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required>${reg ? '<div class="hint">At least 6 characters.</div>' : ''}</div>
+      ${reg ? `<div class="field"><label for="a-addr">Delivery address</label><textarea id="a-addr" rows="3" autocomplete="street-address" required></textarea></div>` : ''}
+      <button class="btn" style="width:100%" type="submit">${reg ? 'Create account' : 'Log in'}</button>
+    </form>
+    ${reg ? '' : '<p class="hint" style="margin-top:14px">Demo admin: admin@aurelia.test / admin123</p>'}
+  </div>`;
+}
+async function submitAuth(e) {
+  e.preventDefault();
+  const reg = state.authMode === 'register', v = id => $('#' + id)?.value.trim();
+  const body = reg ? { name: v('a-name'), email: v('a-email'), phone: v('a-phone'), password: $('#a-pass').value, address: v('a-addr') }
+                   : { email: v('a-email'), password: $('#a-pass').value };
+  try {
+    const d = await api(reg ? '/auth/register' : '/auth/login', { method: 'POST', body });
+    store.token = d.token; state.user = d.user; await refreshCart();
+    toast(reg ? 'Account created. Welcome!' : 'Welcome back, ' + d.user.name.split(' ')[0] + '.');
+    go(d.user.role === 'admin' ? 'admin' : 'shop');
+  } catch (err) { $('#auth-err').innerHTML = `<div class="alert" role="alert">${esc(err.message)}</div>`; }
+}
+
+/* ---------- Cart ---------- */
+function vCart() {
+  const c = state.cart;
+  if (!c.items.length) return `<h1 class="page-title">Your cart</h1><div class="panel empty">Your cart is empty.<br><br><button class="btn" onclick="go('shop')">Browse jewellery</button></div>`;
+  const lines = c.items.map(i => `<div class="line">
+      <div class="thumb">${artBox(i.product, false)}</div>
+      <div class="grow"><strong>${esc(i.product.name)}</strong><div class="cat">${inr(i.product.price)} each</div>
+        ${i.product.stock < i.qty ? `<div style="color:var(--ruby);font-size:14px">Only ${i.product.stock} available now. Lower the quantity.</div>` : ''}</div>
+      <div class="qty"><button aria-label="Decrease quantity" onclick="setQty('${i.product._id}',${i.qty - 1})">−</button><span aria-live="polite">${i.qty}</span><button aria-label="Increase quantity" onclick="setQty('${i.product._id}',${i.qty + 1})">+</button></div>
+      <div style="width:90px;text-align:right;font-weight:600">${inr(i.product.price * i.qty)}</div>
+      <button class="btn danger sm" onclick="setQty('${i.product._id}',0)" aria-label="Remove ${esc(i.product.name)}">Remove</button>
+    </div>`).join('');
+  return `<h1 class="page-title">Your cart</h1>
+    <div class="split"><div class="panel">${lines}</div>
+    <div class="panel"><h3 style="margin-bottom:10px">Order summary</h3>
+      <div class="sum"><span>Items</span><span>${c.items.reduce((s, i) => s + i.qty, 0)}</span></div>
+      <div class="sum"><span>Delivery</span><span>Free</span></div>
+      <div class="sum total"><span>Total</span><span>${inr(c.total)}</span></div>
+      <button class="btn gold" style="width:100%;margin-top:14px" onclick="go('checkout')">Continue to checkout</button></div></div>`;
+}
+async function setQty(id, q) {
+  try { state.cart = await api('/cart/items/' + id, { method: 'PUT', body: { qty: q } }); render(); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ---------- Checkout (confirm delivery -> pay) ---------- */
+function vCheckout() {
+  const c = state.cart, u = state.user;
+  if (!c.items.length) return vCart();
+  const opt = (v, label, hint) => `<label class="pay-opt"><input type="radio" name="pay" value="${v}" ${state.pay === v ? 'checked' : ''} onchange="state.pay=this.value;togglePay()"><span><strong>${label}</strong><br><span class="hint">${hint}</span></span></label>`;
+  return `<h1 class="page-title">Checkout</h1><p class="sub">Confirm where to deliver, then choose how to pay. Payments here are simulated; no real money moves.</p>
+  <form class="split" onsubmit="placeOrder(event)" novalidate>
+    <div>
+      <div class="panel" style="margin-bottom:20px"><h3 style="margin-bottom:12px">Delivery details</h3>
+        <div class="row"><div class="field"><label for="d-name">Name</label><input id="d-name" value="${esc(u.name)}" required></div>
+        <div class="field"><label for="d-phone">Phone</label><input id="d-phone" value="${esc(u.phone)}" required></div></div>
+        <div class="field"><label for="d-addr">Address</label><textarea id="d-addr" rows="3" required>${esc(u.address)}</textarea></div></div>
+      <div class="panel"><h3 style="margin-bottom:12px">Payment</h3>
+        ${opt('card', 'Card', 'Any 13–19 digit number works. A number ending in 0000 is declined.')}
+        ${opt('upi', 'UPI', 'Use name@bank. fail@upi is declined.')}
+        ${opt('cod', 'Cash on delivery', 'Pay when the order arrives.')}
+        <div id="pay-fields"></div></div>
+    </div>
+    <div class="panel"><h3 style="margin-bottom:10px">Summary</h3>
+      ${c.items.map(i => `<div class="sum"><span>${esc(i.product.name)} × ${i.qty}</span><span>${inr(i.product.price * i.qty)}</span></div>`).join('')}
+      <div class="sum total"><span>Total</span><span>${inr(c.total)}</span></div>
+      <div id="co-err" style="margin-top:12px">${state.checkoutError ? `<div class="alert" role="alert">${esc(state.checkoutError)}</div>` : ''}</div>
+      <button class="btn gold" id="pay-btn" style="width:100%" type="submit">Place order</button></div>
+  </form>`;
+}
+function togglePay() {
+  const f = $('#pay-fields'); if (!f) return;
+  f.innerHTML = state.pay === 'card' ? `<div class="field" style="margin-top:10px"><label for="p-card">Card number</label><input id="p-card" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242"></div>`
+    : state.pay === 'upi' ? `<div class="field" style="margin-top:10px"><label for="p-upi">UPI ID</label><input id="p-upi" placeholder="name@bank"></div>` : '';
+}
+async function placeOrder(e) {
+  e.preventDefault();
+  const btn = $('#pay-btn'); btn.disabled = true; btn.textContent = 'Processing payment…';
+  const body = {
+    delivery: { name: $('#d-name').value.trim(), phone: $('#d-phone').value.trim(), address: $('#d-addr').value.trim() },
+    payment: { method: state.pay, cardNumber: $('#p-card')?.value, upiId: $('#p-upi')?.value },
+  };
+  try {
+    state.lastOrder = await api('/orders', { method: 'POST', body });
+    state.cart = { items: [], total: 0 };
+    go('confirm');
+  } catch (err) {
+    state.checkoutError = err.status === 402 ? 'Payment failed: ' + err.message + ' Your cart is unchanged, so you can try again.' : err.message;
+    try { await refreshCart(); } catch {}
+    const keep = { d: body.delivery };
+    render(); togglePay();
+    $('#d-name').value = keep.d.name; $('#d-phone').value = keep.d.phone; $('#d-addr').value = keep.d.address;
+  }
+}
+function vConfirm() {
+  const o = state.lastOrder; if (!o) return vShop();
+  const paid = o.payment.status === 'Paid';
+  return `<div class="narrow panel success"><div class="mark" aria-hidden="true">✓</div>
+    <h1 style="font-size:30px">Order placed</h1>
+    <p>Your order ID is <strong>${esc(o.orderId)}</strong></p>
+    <p>${paid ? `Payment received. Transaction reference <strong>${esc(o.payment.txnRef)}</strong>.` : 'Pay in cash when your order arrives.'}</p>
+    <p class="hint">Total ${inr(o.total)}. Delivering to ${esc(o.delivery.address)}.</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><button class="btn" onclick="go('orders')">View my orders</button><button class="btn alt" onclick="go('shop')">Keep shopping</button></div></div>`;
+}
+
+/* ---------- Orders ---------- */
+const orderCard = (o, admin) => `<div class="order">
+  <header><div><strong>${esc(o.orderId)}</strong><div class="hint">${when(o.createdAt)}${admin && o.user ? ' · ' + esc(o.user.name) + ' (' + esc(o.user.email) + ')' : ''}</div></div>
+  <div><span class="badge ${o.status === 'Cancelled' ? 'bad' : o.status === 'Delivered' ? 'ok' : ''}">${esc(o.status)}</span>
+  <span class="badge ${o.payment.status === 'Paid' ? 'ok' : ''}">${esc(o.payment.status)}</span></div></header>
+  ${o.items.map(i => `<div class="sum"><span>${esc(i.name)} × ${i.qty}</span><span>${inr(i.price * i.qty)}</span></div>`).join('')}
+  <div class="sum total"><span>Total</span><span>${inr(o.total)}</span></div>
+  <div class="hint">Payment: ${esc(o.payment.method.toUpperCase())} · ${esc(o.payment.txnRef)}<br>Deliver to ${esc(o.delivery.name)}, ${esc(o.delivery.phone)}, ${esc(o.delivery.address)}</div></div>`;
+async function vOrders() {
+  const list = await api('/orders');
+  return `<h1 class="page-title">My orders</h1>` + (list.length ? list.map(o => orderCard(o)).join('') : `<div class="panel empty">You have not placed any orders yet.<br><br><button class="btn" onclick="go('shop')">Browse jewellery</button></div>`);
+}
+
+/* ---------- Admin ---------- */
+async function vAdmin() {
+  const t = state.adminTab;
+  const tabs = ['products', 'orders', 'inventory'].map(k => `<button role="tab" aria-selected="${t === k}" onclick="state.adminTab='${k}';state.editing=null;render()">${{ products: 'Products', orders: 'Orders', inventory: 'Stock levels' }[k]}</button>`).join('');
+  let body = '';
+  if (t === 'products') {
+    await loadProducts();
+    const all = (await api('/products')).products, e = state.editing;
+    const ed = e === 'new' ? {} : all.find(p => p._id === e) || null;
+    body = `${ed ? productForm(ed) : '<p><button class="btn gold" onclick="state.editing=\'new\';render()">Add product</button></p>'}
+      <div class="panel scroll"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>
+      ${all.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${inr(p.price)}</td><td>${p.stock}</td>
+        <td style="white-space:nowrap"><button class="btn alt sm" onclick="state.editing='${p._id}';render()">Edit</button> <button class="btn danger sm" onclick="delProduct('${p._id}')">Remove</button></td></tr>`).join('')}
+      </tbody></table></div>`;
+  } else if (t === 'orders') {
+    const list = await api('/admin/orders');
+    const st = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+    body = list.length ? list.map(o => orderCard(o, true) +
+      `<div style="margin:-6px 0 18px"><label for="s-${o.orderId}">Update status</label><select id="s-${o.orderId}" style="max-width:220px" ${o.status === 'Cancelled' ? 'disabled' : ''} onchange="setStatus('${o.orderId}',this.value)">${st.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <span class="hint"> Cancelling returns the items to stock.</span></div>`).join('') : '<div class="panel empty">No orders yet.</div>';
+  } else {
+    const inv = await api('/admin/inventory');
+    body = `<p class="sub">Items at ${inv.threshold} units or fewer are flagged as low stock.</p><div class="panel scroll"><table><thead><tr><th>Product</th><th>Status</th><th>Stock</th><th></th></tr></thead><tbody>
+      ${inv.products.map(p => `<tr><td>${esc(p.name)}</td><td>${p.stock === 0 ? '<span class="badge bad">Out of stock</span>' : p.lowStock ? '<span class="badge">Low stock</span>' : '<span class="badge ok">OK</span>'}</td>
+        <td><input type="number" min="0" id="st-${p._id}" value="${p.stock}" aria-label="Stock for ${esc(p.name)}"></td>
+        <td><button class="btn sm" onclick="saveStock('${p._id}')">Save</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  return `<h1 class="page-title">Administration</h1><div class="tabs" role="tablist">${tabs}</div>${body}`;
+}
+function productForm(p) {
+  return `<div class="panel" style="margin-bottom:20px"><h3 style="margin-bottom:12px">${p._id ? 'Edit product' : 'New product'}</h3><div id="pf-err"></div>
+  <form onsubmit="saveProduct(event,'${p._id || ''}')" novalidate>
+    <div class="row"><div class="field"><label for="f-name">Name</label><input id="f-name" value="${esc(p.name)}" required></div>
+    <div class="field"><label for="f-cat">Category</label><input id="f-cat" list="cats" value="${esc(p.category)}" required><datalist id="cats">${state.categories.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div></div>
+    <div class="row"><div class="field"><label for="f-price">Price (₹)</label><input id="f-price" type="number" min="0" step="0.01" value="${p.price ?? ''}" required></div>
+    <div class="field"><label for="f-stock">Stock</label><input id="f-stock" type="number" min="0" step="1" value="${p.stock ?? 0}" required></div></div>
+    <div class="field"><label for="f-img">Image URL (optional)</label><input id="f-img" value="${esc(p.image)}" placeholder="Leave empty to use the drawn artwork"></div>
+    <div class="field"><label for="f-desc">Description</label><textarea id="f-desc" rows="3">${esc(p.description)}</textarea></div>
+    <button class="btn gold" type="submit">Save product</button> <button class="btn alt" type="button" onclick="state.editing=null;render()">Cancel</button></form></div>`;
+}
+async function saveProduct(e, id) {
+  e.preventDefault();
+  const body = { name: $('#f-name').value, category: $('#f-cat').value, price: $('#f-price').value, stock: $('#f-stock').value, image: $('#f-img').value, description: $('#f-desc').value };
+  if (!body.name.trim() || !body.category.trim() || body.price === '') return $('#pf-err').innerHTML = '<div class="alert" role="alert">Enter a name, category and price.</div>';
+  try { await api(id ? '/products/' + id : '/products', { method: id ? 'PUT' : 'POST', body }); toast(id ? 'Product updated.' : 'Product added.'); state.editing = null; await loadProducts(); render(); }
+  catch (err) { $('#pf-err').innerHTML = `<div class="alert" role="alert">${esc(err.message)}</div>`; }
+}
+async function delProduct(id) {
+  if (!confirm('Remove this product? It will also leave customers’ carts.')) return;
+  try { await api('/products/' + id, { method: 'DELETE' }); toast('Product removed.'); render(); } catch (e) { toast(e.message, true); }
+}
+async function setStatus(oid, status) {
+  try { await api('/admin/orders/' + oid + '/status', { method: 'PUT', body: { status } }); toast('Order status updated.'); render(); } catch (e) { toast(e.message, true); render(); }
+}
+async function saveStock(id) {
+  try { await api('/admin/products/' + id + '/stock', { method: 'PATCH', body: { stock: $('#st-' + id).value } }); toast('Stock updated.'); render(); } catch (e) { toast(e.message, true); }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+boot().catch(e => { $('#app').innerHTML = `<div class="alert">${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
